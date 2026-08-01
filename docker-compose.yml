@@ -1,0 +1,40 @@
+services:
+  # 1. Courtier (Broker) MQTT Mosquitto
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    restart: always
+
+  # 2. Nœud d'extrémité (Edge Node)
+  edge-node:
+    build:
+      context: .
+      dockerfile: Dockerfile.edge
+    container_name: edge-node
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER_HOST=mqtt-broker
+      - MQTT_BROKER_PORT=1883
+    volumes:
+      # Lier le répertoire local pour partager la base SQLite edge_buffer.db
+      - ./:/app
+    restart: always
+
+  # 3. Service Cloud Central
+  cloud-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.cloud
+    container_name: cloud-service
+    depends_on:
+      - mqtt-broker
+    environment:
+      - MQTT_BROKER_HOST=mqtt-broker
+      - MQTT_BROKER_PORT=1883
+    restart: always

@@ -1,0 +1,22 @@
+# Environnement virtuel Python (C'est ce qui pesait 88 Mo !)
+venv/
+.venv/
+env/
+ENV/
+
+# Caches et fichiers temporaires Python
+__pycache__/
+*.pyc
+
+# Dossier d'assistance VS Code
+.agents/
+
+# Bases de données SQLite locales
+*.db
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# Fichiers de logs
+*.log
+logs/
